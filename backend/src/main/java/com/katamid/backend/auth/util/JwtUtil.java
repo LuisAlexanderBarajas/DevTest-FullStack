@@ -40,6 +40,11 @@ public class JwtUtil {
         return extractAllClaims(token).get("role", String.class);
     }
 
+    public Long extractUserId(String token) {
+        Object userId = extractAllClaims(token).get("userId");
+        return userId instanceof Number number ? number.longValue() : null;
+    }
+
     public boolean isTokenValid(String token) {
         try {
             return !extractAllClaims(token).getExpiration().before(new Date());

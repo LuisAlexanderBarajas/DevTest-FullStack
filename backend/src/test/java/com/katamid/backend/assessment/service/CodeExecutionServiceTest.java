@@ -2,20 +2,24 @@ package com.katamid.backend.assessment.service;
 
 import com.katamid.backend.assessment.service.strategy.CodeExecutorFactory;
 import com.katamid.backend.assessment.service.strategy.CodeExecutorStrategy;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.quality.Strictness;
 import org.mockito.junit.jupiter.MockitoSettings;
+import org.slf4j.MDC;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -29,8 +33,22 @@ class CodeExecutionServiceTest {
     @Mock
     private CodeExecutorStrategy strategy;
 
-    @InjectMocks
     private CodeExecutionService codeExecutionService;
+
+    private SimpleMeterRegistry meterRegistry;
+
+    @BeforeEach
+    void setUp() {
+        meterRegistry = new SimpleMeterRegistry();
+        codeExecutionService = new CodeExecutionService(executorFactory, meterRegistry);
+        MDC.clear();
+    }
+
+    @AfterEach
+    void tearDown() {
+        MDC.clear();
+        meterRegistry.close();
+    }
 
     @Test
     void deberiaEjecutarTestCorrectamente() {
@@ -51,6 +69,9 @@ class CodeExecutionServiceTest {
             String result = codeExecutionService.executeTest("codigo_java", "java", "entrada");
 
             assertEquals("Ejecucion exitosa", result);
+                assertEquals(1.0, meterRegistry.get("sandbox.executions")
+                    .tag("language", "java").tag("status", "success").counter().count());
+                assertEquals(1, meterRegistry.get("sandbox.duration").tag("language", "java").timer().count());
         }
     }
 
@@ -70,6 +91,8 @@ class CodeExecutionServiceTest {
             String result = codeExecutionService.executeTest("codigo_python", "python", "entrada");
 
             assertEquals("Error: Tiempo límite de ejecución excedido (Timeout).", result);
+                assertEquals(1.0, meterRegistry.get("sandbox.executions")
+                    .tag("language", "python").tag("status", "timeout").counter().count());
         }
     }
 
@@ -81,5 +104,20 @@ class CodeExecutionServiceTest {
 
         assertTrue(result.startsWith("Error interno de ejecución:"));
         assertTrue(result.contains("Lenguaje no soportado"));
+        assertEquals(1.0, meterRegistry.get("sandbox.executions")
+                .tag("language", "javascript").tag("status", "error").counter().count());
+    }
+
+    @Test
+    void deberiaConservarTraceIdYLimpiarMdcTemporalDelSandbox() {
+        when(executorFactory.getStrategy("java")).thenThrow(new IllegalArgumentException("fallo"));
+        MDC.put("traceId", "trace-123");
+        MDC.put("userId", "42");
+
+        codeExecutionService.executeTest("codigo_java", "java", "entrada");
+
+        assertEquals("trace-123", MDC.get("traceId"));
+        assertEquals("42", MDC.get("userId"));
+        assertNull(MDC.get("language"));
     }
 }

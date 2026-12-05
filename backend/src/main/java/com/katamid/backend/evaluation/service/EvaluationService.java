@@ -10,6 +10,7 @@ import com.katamid.backend.evaluation.dto.AnswerSubmissionDto;
 import com.katamid.backend.evaluation.model.CandidateAssessment;
 import com.katamid.backend.evaluation.model.CandidateAnswer;
 import com.katamid.backend.evaluation.repository.CandidateAssessmentRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.ZoneId;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class EvaluationService {
 
     @Autowired
@@ -46,7 +48,10 @@ public class EvaluationService {
         attempt.setStatus("IN_PROGRESS");
         attempt.setStartedAt(LocalDateTime.now(ZoneId.of("UTC")));
 
-        return candidateAssessmentRepository.save(attempt);
+        CandidateAssessment savedAttempt = candidateAssessmentRepository.save(attempt);
+        log.info("Evaluation attempt started attemptId={} assessmentId={} userId={}",
+            savedAttempt.getId(), assessmentId, userId);
+        return savedAttempt;
     }
 
     // Finalizar y calificar la prueba
@@ -65,7 +70,9 @@ public class EvaluationService {
             attempt.setStatus("COMPLETED");
             attempt.setSubmittedAt(LocalDateTime.now(ZoneId.of("UTC")));
             attempt.setTotalScore(0);
-            return candidateAssessmentRepository.save(attempt);
+            CandidateAssessment savedAttempt = candidateAssessmentRepository.save(attempt);
+            log.info("Evaluation attempt submitted after deadline attemptId={} score=0", attemptId);
+            return savedAttempt;
         }
 
         int totalScoreCalculated = 0;
@@ -101,7 +108,9 @@ public class EvaluationService {
         attempt.setStatus("COMPLETED");
         attempt.setSubmittedAt(LocalDateTime.now(ZoneId.of("UTC")));
 
-        return candidateAssessmentRepository.save(attempt);
+        CandidateAssessment savedAttempt = candidateAssessmentRepository.save(attempt);
+        log.info("Evaluation attempt submitted attemptId={} score={}", attemptId, totalScoreCalculated);
+        return savedAttempt;
     }
 
     // Obtener el Podio para el Admin

@@ -8,12 +8,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CodeRunnerController.class)
+@Import(SecurityConfig.class)
 class SecurityConfigTest {
 
     @Autowired
@@ -31,7 +35,7 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/v1/code-runner/run")
                         .contentType("application/json")
                         .content("{}"))
-                .andExpect(status().is4xxClientError());
+            .andExpect(status().isOk());
     }
 
     @Test
@@ -41,5 +45,19 @@ class SecurityConfigTest {
                         .contentType("application/json")
                         .content("{}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deberiaPermitirHealthSinAutenticacion() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(result -> assertTrue(result.getResponse().getStatus() != 401
+                        && result.getResponse().getStatus() != 403));
+    }
+
+    @Test
+    void deberiaProtegerMetricsSinAutenticacion() throws Exception {
+        mockMvc.perform(get("/actuator/metrics"))
+                .andExpect(result -> assertTrue(result.getResponse().getStatus() == 401
+                        || result.getResponse().getStatus() == 403));
     }
 }

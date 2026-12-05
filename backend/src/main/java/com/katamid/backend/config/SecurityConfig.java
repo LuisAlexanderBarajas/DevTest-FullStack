@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Públicas
                         .requestMatchers("/api/v1/auth/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                    .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 
                         // Protegidas por Rol
                         .requestMatchers("/api/v1/evaluations/**").hasAnyRole("CANDIDATE", "ADMIN")

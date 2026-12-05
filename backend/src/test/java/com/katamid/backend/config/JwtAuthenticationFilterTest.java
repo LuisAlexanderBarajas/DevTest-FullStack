@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
@@ -40,6 +41,7 @@ class JwtAuthenticationFilterTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
+        MDC.clear();
     }
 
     @Test
@@ -68,11 +70,13 @@ class JwtAuthenticationFilterTest {
         when(request.getHeader("Authorization")).thenReturn("Bearer " + token);
         when(jwtUtil.extractUsername(token)).thenReturn("testUser");
         when(jwtUtil.extractRole(token)).thenReturn("USER");
+        when(jwtUtil.extractUserId(token)).thenReturn(42L);
         when(jwtUtil.isTokenValid(token)).thenReturn(true);
 
         jwtAuthenticationFilter.doFilterInternal(request, response, filterChain);
 
         assertNotNull(SecurityContextHolder.getContext().getAuthentication());
+        org.junit.jupiter.api.Assertions.assertEquals("42", MDC.get("userId"));
         verify(filterChain, times(1)).doFilter(request, response);
     }
 

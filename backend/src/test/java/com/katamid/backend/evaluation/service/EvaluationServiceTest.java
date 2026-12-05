@@ -20,6 +20,7 @@ import org.mockito.quality.Strictness;
 import org.mockito.junit.jupiter.MockitoSettings;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -74,7 +75,7 @@ class EvaluationServiceTest {
         attempt.setUser(user);
         attempt.setAssessment(assessment);
         attempt.setStatus("IN_PROGRESS");
-        attempt.setStartedAt(LocalDateTime.now());
+        attempt.setStartedAt(LocalDateTime.now(ZoneOffset.UTC));
         attempt.setAnswers(new ArrayList<>());
     }
 
