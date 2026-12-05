@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -16,6 +17,7 @@ import java.util.regex.Pattern;
 
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
+@Slf4j
 public class CorrelationIdFilter extends OncePerRequestFilter {
 
     private static final String TRACE_ID_HEADER = "X-Trace-Id";
@@ -33,9 +35,16 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         MDC.clear();
         MDC.put(TRACE_ID_MDC_KEY, traceId);
         response.setHeader(TRACE_ID_HEADER, traceId);
+        long startTime = System.nanoTime();
         try {
             filterChain.doFilter(request, response);
         } finally {
+            String requestUri = request.getRequestURI();
+            if (!requestUri.equals("/actuator/health") && !requestUri.startsWith("/actuator/health/")) {
+                long durationMs = (System.nanoTime() - startTime) / 1_000_000;
+                log.info("HTTP {} {} -> {} ({}ms)", request.getMethod(), requestUri,
+                        response.getStatus(), durationMs);
+            }
             MDC.clear();
         }
     }

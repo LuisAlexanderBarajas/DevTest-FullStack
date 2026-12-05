@@ -3,11 +3,13 @@ package com.katamid.backend.assessment.service;
 import com.katamid.backend.assessment.model.Assessment;
 import com.katamid.backend.assessment.repository.AssessmentRepository;
 import com.katamid.backend.exception.ResourceNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class AssessmentService {
 
     private final AssessmentRepository assessmentRepository;
@@ -46,7 +48,9 @@ public class AssessmentService {
                 }
             });
         }
-        return assessmentRepository.save(assessment);
+        Assessment saved = assessmentRepository.save(assessment);
+        log.info("Assessment created assessmentId={}", saved.getId());
+        return saved;
     }
 
 
@@ -83,7 +87,9 @@ public class AssessmentService {
             existing.getQuestions().addAll(updatedAssessment.getQuestions());
         }
 
-        return assessmentRepository.save(existing);
+        Assessment saved = assessmentRepository.save(existing);
+        log.info("Assessment updated assessmentId={}", saved.getId());
+        return saved;
     }
 
     public void deleteAssessment(Long id) {
@@ -92,6 +98,7 @@ public class AssessmentService {
 
         assessment.setIsActive(false);
         assessmentRepository.save(assessment);
+        log.info("Assessment deleted assessmentId={}", assessment.getId());
     }
 
 }

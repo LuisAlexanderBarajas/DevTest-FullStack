@@ -7,10 +7,12 @@ import com.katamid.backend.assessment.model.TestCase;
 import com.katamid.backend.assessment.repository.QuestionRepository;
 import com.katamid.backend.exception.BusinessRuleException;
 import com.katamid.backend.exception.ResourceNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@Slf4j
 public class CodeRunnerService {
 
     private final QuestionRepository questionRepository;
@@ -61,6 +63,8 @@ public class CodeRunnerService {
         consoleBuilder.append("\n--- RESUMEN ---\n");
         consoleBuilder.append("Casos superados: ").append(passedCount).append(" de ").append(testCases.size()).append("\n");
         consoleBuilder.append("Puntaje obtenido: ").append(String.format("%.2f", finalScore)).append(" / ").append(question.getScore()).append(" pts\n");
+
+        log.info("Test cases passed: {}/{}", passedCount, testCases.size());
 
         return ExecutionResponse.builder()
                 .passedCases(passedCount)
