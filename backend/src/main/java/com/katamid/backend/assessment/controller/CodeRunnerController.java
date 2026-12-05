@@ -18,12 +18,7 @@ public class CodeRunnerController {
     }
 
     @PostMapping("/run")
-    public ResponseEntity<?> runCode(@RequestBody CodeExecutionRequest request) {
-        try {
-            ExecutionResponse response = codeRunnerService.evaluateQuestion(request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<ExecutionResponse> runCode(@RequestBody CodeExecutionRequest request) {
+        return ResponseEntity.ok(codeRunnerService.evaluateQuestion(request));
     }
 }

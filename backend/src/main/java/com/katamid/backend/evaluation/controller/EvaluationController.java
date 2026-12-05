@@ -3,6 +3,7 @@ package com.katamid.backend.evaluation.controller;
 import com.katamid.backend.evaluation.dto.AnswerSubmissionDto;
 import com.katamid.backend.evaluation.model.CandidateAssessment;
 import com.katamid.backend.evaluation.service.EvaluationService;
+import com.katamid.backend.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,7 +41,7 @@ public class EvaluationController {
     public ResponseEntity<CandidateAssessment> getAttemptResult(@PathVariable Long attemptId) {
         return evaluationService.getAttemptById(attemptId)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ResourceNotFoundException("Intento de evaluación no encontrado."));
     }
 
     @GetMapping("/user/{userId}")

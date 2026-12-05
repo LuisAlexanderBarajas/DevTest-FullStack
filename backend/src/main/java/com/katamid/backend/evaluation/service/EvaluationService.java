@@ -10,6 +10,7 @@ import com.katamid.backend.evaluation.dto.AnswerSubmissionDto;
 import com.katamid.backend.evaluation.model.CandidateAssessment;
 import com.katamid.backend.evaluation.model.CandidateAnswer;
 import com.katamid.backend.evaluation.repository.CandidateAssessmentRepository;
+import com.katamid.backend.exception.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,9 +39,9 @@ public class EvaluationService {
     // Iniciar un intento de evaluación para un usuario
     public CandidateAssessment startAssessment(Long userId, Long assessmentId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado."));
         Assessment assessment = assessmentRepository.findById(assessmentId)
-                .orElseThrow(() -> new RuntimeException("Evaluación no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada."));
 
         CandidateAssessment attempt = new CandidateAssessment();
         attempt.setUser(user);
@@ -57,7 +58,7 @@ public class EvaluationService {
     // Finalizar y calificar la prueba
     public CandidateAssessment submitAssessment(Long attemptId, List<AnswerSubmissionDto> submissions) {
         CandidateAssessment attempt = candidateAssessmentRepository.findById(attemptId)
-                .orElseThrow(() -> new RuntimeException("Intento de evaluación no encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Intento de evaluación no encontrado."));
 
         if ("COMPLETED".equals(attempt.getStatus())) {
             throw new IllegalStateException("Esta evaluación ya fue completada y enviada anteriormente.");
@@ -84,7 +85,7 @@ public class EvaluationService {
             answer.setCandidateAssessment(attempt);
 
             Question question = questionRepository.findById(sub.getQuestionId())
-                    .orElseThrow(() -> new RuntimeException("Pregunta no encontrada con ID: " + sub.getQuestionId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Pregunta no encontrada."));
 
             answer.setQuestion(question);
 

@@ -5,6 +5,8 @@ import com.katamid.backend.assessment.dto.ExecutionResponse;
 import com.katamid.backend.assessment.model.Question;
 import com.katamid.backend.assessment.model.TestCase;
 import com.katamid.backend.assessment.repository.QuestionRepository;
+import com.katamid.backend.exception.BusinessRuleException;
+import com.katamid.backend.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -21,11 +23,11 @@ public class CodeRunnerService {
 
     public ExecutionResponse evaluateQuestion(CodeExecutionRequest request) {
         Question question = questionRepository.findById(request.getQuestionId())
-                .orElseThrow(() -> new RuntimeException("Pregunta no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Pregunta no encontrada."));
 
         List<TestCase> testCases = question.getTestCases();
         if (testCases == null || testCases.isEmpty()) {
-            throw new RuntimeException("La pregunta no tiene casos de prueba configurados.");
+            throw new BusinessRuleException("La pregunta no tiene casos de prueba configurados.");
         }
 
         int passedCount = 0;

@@ -2,6 +2,7 @@ package com.katamid.backend.assessment.service;
 
 import com.katamid.backend.assessment.model.Assessment;
 import com.katamid.backend.assessment.repository.AssessmentRepository;
+import com.katamid.backend.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,9 +22,9 @@ public class AssessmentService {
     }
 
     // Obtener el detalle de una evaluación por su ID
-    public Assessment getAssessmentById(Long id) throws Exception {
+    public Assessment getAssessmentById(Long id) {
         return assessmentRepository.findById(id)
-                .orElseThrow(() -> new Exception("Evaluación no encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada."));
     }
 
     // Crear una nueva evaluación con sus preguntas y casos de prueba
@@ -51,7 +52,7 @@ public class AssessmentService {
 
     public Assessment updateAssessment(Long id, Assessment updatedAssessment) {
         Assessment existing = assessmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Evaluación no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada."));
 
         existing.setName(updatedAssessment.getName());
         existing.setDescription(updatedAssessment.getDescription());
@@ -87,7 +88,7 @@ public class AssessmentService {
 
     public void deleteAssessment(Long id) {
         Assessment assessment = assessmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Evaluación no encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada."));
 
         assessment.setIsActive(false);
         assessmentRepository.save(assessment);

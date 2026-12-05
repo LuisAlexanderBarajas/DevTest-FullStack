@@ -6,6 +6,8 @@ import com.katamid.backend.auth.dto.RegisterRequestDTO;
 import com.katamid.backend.auth.model.User;
 import com.katamid.backend.auth.repository.UserRepository;
 import com.katamid.backend.auth.util.JwtUtil;
+import com.katamid.backend.exception.BusinessRuleException;
+import com.katamid.backend.exception.InvalidCredentialsException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,9 +28,9 @@ public class AuthService {
         this.jwtUtil = jwtUtil;
     }
 
-    public String register(RegisterRequestDTO request) throws Exception {
+    public String register(RegisterRequestDTO request) {
         if (userRepository.findByUsername(request.username()).isPresent()) {
-            throw new Exception("El usuario ya existe");
+            throw new BusinessRuleException("El usuario ya existe.");
         }
 
         User newUser = new User();
@@ -41,7 +43,7 @@ public class AuthService {
         return "Usuario registrado exitosamente";
     }
 
-    public AuthResponseDTO login(LoginRequestDTO request) throws Exception {
+    public AuthResponseDTO login(LoginRequestDTO request) {
         Optional<User> userOpt = userRepository.findByUsername(request.username());
 
         if (userOpt.isPresent() && passwordEncoder.matches(request.password(), userOpt.get().getPassword())) {
@@ -52,6 +54,6 @@ public class AuthService {
             return new AuthResponseDTO(user.getId(),token, user.getUsername(), user.getRole());
         }
         log.warn("User authentication rejected");
-        throw new Exception("Credenciales inválidas");
+        throw new InvalidCredentialsException();
     }
 }

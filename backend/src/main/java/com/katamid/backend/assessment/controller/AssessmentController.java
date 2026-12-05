@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/assessments")
@@ -24,12 +25,8 @@ public class AssessmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(assessmentService.getAssessmentById(id));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Assessment> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(assessmentService.getAssessmentById(id));
     }
 
     @PostMapping
@@ -38,23 +35,14 @@ public class AssessmentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Assessment assessmentDetails) {
-        try {
-            Assessment updated = assessmentService.updateAssessment(id, assessmentDetails);
-            return ResponseEntity.ok(updated);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<Assessment> update(@PathVariable Long id, @RequestBody Assessment assessmentDetails) {
+        return ResponseEntity.ok(assessmentService.updateAssessment(id, assessmentDetails));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id) {
-        try {
-            assessmentService.deleteAssessment(id);
-            return ResponseEntity.ok().body("{\"message\": \"Evaluación eliminada correctamente\"}");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<Map<String, String>> delete(@PathVariable Long id) {
+        assessmentService.deleteAssessment(id);
+        return ResponseEntity.ok(Map.of("message", "Evaluación eliminada correctamente"));
     }
 
 

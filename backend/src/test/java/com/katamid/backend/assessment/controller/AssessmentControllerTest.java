@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.katamid.backend.assessment.model.Assessment;
 import com.katamid.backend.assessment.service.AssessmentService;
 import com.katamid.backend.auth.util.JwtUtil;
+import com.katamid.backend.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,12 +68,13 @@ class AssessmentControllerTest {
     }
 
     @Test
-    void deberiaRetornarBadRequestSiEvaluacionNoExistePorId() throws Exception {
-        when(assessmentService.getAssessmentById(99L)).thenThrow(new RuntimeException("No encontrado"));
+    void deberiaRetornarNotFoundSiEvaluacionNoExistePorId() throws Exception {
+        when(assessmentService.getAssessmentById(99L)).thenThrow(new ResourceNotFoundException("Evaluación no encontrada."));
 
         mockMvc.perform(get("/api/v1/assessments/99"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("No encontrado"));
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Evaluación no encontrada."));
     }
 
     @Test

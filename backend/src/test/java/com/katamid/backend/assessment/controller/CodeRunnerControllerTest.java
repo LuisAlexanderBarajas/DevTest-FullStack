@@ -5,6 +5,7 @@ import com.katamid.backend.assessment.dto.CodeExecutionRequest;
 import com.katamid.backend.assessment.dto.ExecutionResponse;
 import com.katamid.backend.assessment.service.CodeRunnerService;
 import com.katamid.backend.auth.util.JwtUtil;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,14 +66,34 @@ class CodeRunnerControllerTest {
     }
 
     @Test
-    void deberiaRetornarBadRequestSiHayExcepcion() throws Exception {
+        void deberiaRetornarProblemDetailSeguroSiHayErrorInterno() throws Exception {
         when(codeRunnerService.evaluateQuestion(any(CodeExecutionRequest.class)))
-                .thenThrow(new RuntimeException("Error de compilacion"));
+            .thenThrow(new IllegalStateException("internal detail"));
 
         mockMvc.perform(post("/api/v1/code-runner/run").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sampleRequest)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Error de compilacion"));
+            .andExpect(status().isConflict())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.detail").value("internal detail"));
+    }
+
+    @Test
+    void deberiaMantenerElTleDelSandboxComoResultadoDeEjecucionYNoComoHttp408() throws Exception {
+        String timeoutOutput = "Error: Tiempo límite de ejecución excedido (Timeout).";
+        ExecutionResponse timeoutResponse = ExecutionResponse.builder()
+                .passedCases(0)
+                .totalCases(1)
+                .scoreObtained(0.0)
+                .consoleOutput(timeoutOutput)
+                .isSuccess(false)
+                .build();
+        when(codeRunnerService.evaluateQuestion(any(CodeExecutionRequest.class))).thenReturn(timeoutResponse);
+
+        mockMvc.perform(post("/api/v1/code-runner/run").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(sampleRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.consoleOutput").value(timeoutOutput));
     }
 }
