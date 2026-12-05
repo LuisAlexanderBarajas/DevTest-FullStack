@@ -216,7 +216,7 @@ export class AssessmentSolveComponent implements OnInit {
         }
       },
       error: (err) => {
-        const errorMsg = err.error?.error || err.message || 'Error desconocido';
+        const errorMsg = err.error?.detail ?? err.error?.error ?? err.message ?? 'Error desconocido';
         this.consoleOutput.set(`[ERROR DEL SERVIDOR]\nNo se pudo ejecutar el código.\nDetalle: ${errorMsg}`);
         this.isExecuting.set(false);
       }

@@ -107,7 +107,7 @@ describe('LoginComponent', () => {
     });
 
     it('debería capturar el error del backend y mostrar mensaje personalizado', () => {
-      const errorResponse = { error: { error: 'Credenciales inválidas' } };
+      const errorResponse = { error: { detail: 'Credenciales inválidas', error: 'Mensaje heredado' } };
       authServiceMock.login.mockReturnValue(throwError(() => errorResponse));
 
       component.loginForm.setValue({
@@ -118,6 +118,15 @@ describe('LoginComponent', () => {
       component.onSubmit();
 
       expect(component.errorMessage()).toBe('Credenciales inválidas');
+    });
+
+    it('debería aceptar la clave heredada si detail no está presente', () => {
+      authServiceMock.login.mockReturnValue(throwError(() => ({ error: { error: 'Mensaje heredado' } })));
+      component.loginForm.setValue({ username: 'wrong', password: 'wrongpassword' });
+
+      component.onSubmit();
+
+      expect(component.errorMessage()).toBe('Mensaje heredado');
     });
 
     it('debería mostrar mensaje de error por defecto si el backend no manda estructura', () => {

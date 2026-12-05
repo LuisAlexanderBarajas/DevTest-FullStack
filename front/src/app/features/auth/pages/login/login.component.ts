@@ -39,7 +39,8 @@ export class LoginComponent {
           }
         },
         error: (err) => {
-          this.errorMessage.set(err.error?.error || 'Usuario o contraseña incorrectos.');
+          const detail = err.error?.detail ?? err.error?.error;
+          this.errorMessage.set(detail || 'Usuario o contraseña incorrectos.');
         }
       });
     } else {

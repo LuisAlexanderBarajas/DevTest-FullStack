@@ -129,7 +129,7 @@ describe('RegisterComponent', () => {
     });
 
     it('debería capturar el error del backend', () => {
-      const errorResponse = { error: { error: 'El usuario ya existe' } };
+      const errorResponse = { error: { detail: 'El usuario ya existe', error: 'Mensaje heredado' } };
       authServiceMock.register.mockReturnValue(throwError(() => errorResponse));
 
       component.registerForm.setValue({
@@ -142,6 +142,19 @@ describe('RegisterComponent', () => {
 
       expect(component.errorMessage()).toBe('El usuario ya existe');
       expect(component.successMessage()).toBe('');
+    });
+
+    it('debería aceptar la clave heredada si detail no está presente', () => {
+      authServiceMock.register.mockReturnValue(throwError(() => ({ error: { error: 'Mensaje heredado' } })));
+      component.registerForm.setValue({
+        username: 'User123',
+        email: 'test@example.com',
+        password: 'Password123'
+      });
+
+      component.onSubmit();
+
+      expect(component.errorMessage()).toBe('Mensaje heredado');
     });
 
     it('debería mostrar mensaje de error por defecto', () => {

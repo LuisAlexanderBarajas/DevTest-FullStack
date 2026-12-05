@@ -16,7 +16,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 || error.status === 403) {
+      const isLoginRequest = /\/auth\/login\/?(?:[?#]|$)/.test(req.url);
+      if ((error.status === 401 || error.status === 403) && !isLoginRequest) {
         console.warn('Brecha de seguridad detectada. Limpiando sesión...');
         localStorage.clear();
         router.navigate(['/login']);

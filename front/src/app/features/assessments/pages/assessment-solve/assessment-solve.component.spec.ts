@@ -180,6 +180,28 @@ describe('AssessmentSolveComponent', () => {
 
       expect(component.consoleOutput()).toContain('[ERROR DEL SERVIDOR]');
     });
+
+    it('debería mostrar detail de ProblemDetail y usar error como fallback', () => {
+      component.questions = [{ id: 1 }];
+      component.code = 'error code';
+      httpClientMock.post.mockReturnValue(throwError(() => ({
+        error: { detail: 'Solicitud inválida', error: 'Mensaje heredado' }
+      })));
+
+      component.executeCode();
+
+      expect(component.consoleOutput()).toContain('Detalle: Solicitud inválida');
+    });
+
+    it('debería mostrar error heredado si el cuerpo no contiene detail', () => {
+      component.questions = [{ id: 1 }];
+      component.code = 'error code';
+      httpClientMock.post.mockReturnValue(throwError(() => ({ error: { error: 'Mensaje heredado' } })));
+
+      component.executeCode();
+
+      expect(component.consoleOutput()).toContain('Detalle: Mensaje heredado');
+    });
   });
 
   describe('Envío de Evaluación (submitAssessment / executeSubmit)', () => {

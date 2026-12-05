@@ -70,6 +70,24 @@ describe('authInterceptor', () => {
     });
   });
 
+  it('no debería limpiar la sesión ni redirigir ante 401 del endpoint login', (done) => {
+    const req = new HttpRequest('POST', 'https://api.example.test/api/v1/auth/login', {});
+    const errorResponse = new HttpErrorResponse({ status: 401, error: { detail: 'Credenciales inválidas' } });
+    const next: HttpHandlerFn = jest.fn().mockReturnValue(throwError(() => errorResponse));
+
+    TestBed.runInInjectionContext(() => {
+      authInterceptor(req, next).subscribe({
+        error: (err) => {
+          expect(localStorage.clear).not.toHaveBeenCalled();
+          expect(routerSpy.navigate).not.toHaveBeenCalled();
+          expect(err.error.detail).toBe('Credenciales inválidas');
+          expect(err).toBe(errorResponse);
+          done();
+        }
+      });
+    });
+  });
+
   it('debería limpiar localStorage y redirigir a /login si hay un error 403', (done) => {
     const req = new HttpRequest('GET', '/api/data');
     const errorResponse = new HttpErrorResponse({ status: 403 });

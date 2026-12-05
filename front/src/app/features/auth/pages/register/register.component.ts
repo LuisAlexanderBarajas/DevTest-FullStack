@@ -45,7 +45,8 @@ export class RegisterComponent {
           setTimeout(() => this.router.navigate(['/login']), 2000);
         },
         error: (err) => {
-          this.errorMessage.set(err.error?.error || 'Ocurrió un error inesperado.');
+          const detail = err.error?.detail ?? err.error?.error;
+          this.errorMessage.set(detail || 'Ocurrió un error inesperado.');
         }
       });
     } else {
