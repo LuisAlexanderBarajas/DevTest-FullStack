@@ -43,7 +43,7 @@ services:
     depends_on:
       - backend
 
-  # entornos (Sandbox)
+  # entornos (Sandbox de ejecución de código)
   java-warmer:
     image: eclipse-temurin:17-jdk-alpine
     container_name: devtest-java-warmer
@@ -63,8 +63,8 @@ services:
     image: denoland/deno:alpine
     container_name: devtest-ts-warmer
     command: ["echo", "Imagen de TypeScript lista"]
-  
-  # cobol
+
+  # cobol builder
   cobol-builder:
     build:
       context: ./backend
