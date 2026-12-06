@@ -122,3 +122,11 @@
     color: #991b1b;
     border: 1px solid #fecaca;
   }
+
+  .trace-reference {
+    flex: 1 0 100%;
+    margin-left: 26px;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.8;
+  }

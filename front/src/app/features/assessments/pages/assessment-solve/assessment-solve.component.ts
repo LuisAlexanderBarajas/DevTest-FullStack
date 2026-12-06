@@ -33,6 +33,7 @@ export class AssessmentSolveComponent implements OnInit {
   selectedLanguage = signal<string>('java');
   isExecuting = signal<boolean>(false);
   consoleOutput = signal<string>('Esperando ejecución...');
+  traceReference = signal<string>('');
   code: string = '';
 
   availableLanguagesForQuestion = signal<string[]>([]);
@@ -194,6 +195,7 @@ export class AssessmentSolveComponent implements OnInit {
 
     this.isExecuting.set(true);
     this.consoleOutput.set('Levantando entorno seguro y ejecutando código...\n');
+    this.traceReference.set('');
 
     const activeQuestion = this.questions[this.currentIndex()];
 
@@ -218,6 +220,10 @@ export class AssessmentSolveComponent implements OnInit {
       error: (err) => {
         const errorMsg = err.error?.detail ?? err.error?.error ?? err.message ?? 'Error desconocido';
         this.consoleOutput.set(`[ERROR DEL SERVIDOR]\nNo se pudo ejecutar el código.\nDetalle: ${errorMsg}`);
+        const traceId = err.status === 500
+          ? err.error?.traceId ?? err.headers?.get?.('X-Trace-Id')
+          : null;
+        this.traceReference.set(typeof traceId === 'string' ? traceId : '');
         this.isExecuting.set(false);
       }
     });

@@ -9,7 +9,10 @@
         <div class="alert alert-success"><i class='bx bx-check-circle'></i> {{ successMessage() }}</div>
       }
       @if (errorMessage()) {
-        <div class="alert alert-danger"><i class='bx bx-error-circle'></i> {{ errorMessage() }}</div>
+        <div class="alert alert-danger">
+          <i class='bx bx-error-circle'></i> {{ errorMessage() }}
+          @if (errorTraceId()) { <small class="trace-reference">Referencia: {{ errorTraceId() }}</small> }
+        </div>
       }
       
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="login-form">

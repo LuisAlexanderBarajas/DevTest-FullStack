@@ -163,6 +163,12 @@
     flex: 1;
   }
 
+  .trace-reference {
+    padding: 0 20px 8px;
+    color: #94a3b8;
+    font-size: 11px;
+  }
+
 .assessment-title { font-size: 14px; color: #64748b; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
 .question-title { font-size: 22px; margin-bottom: 15px; color: #0f172a; }
 .examples-title { font-size: 16px; margin-bottom: 10px; margin-top: 25px; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; }

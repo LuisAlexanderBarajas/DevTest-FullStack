@@ -16,6 +16,7 @@ export class RegisterComponent {
   private router = inject(Router);
 
   errorMessage = signal<string>('');
+  errorTraceId = signal<string>('');
   successMessage = signal<string>('');
 
   registerForm: FormGroup = this.fb.group({
@@ -36,6 +37,7 @@ export class RegisterComponent {
 
   onSubmit() {
     this.errorMessage.set('');
+    this.errorTraceId.set('');
     this.successMessage.set('');
 
     if (this.registerForm.valid) {
@@ -47,6 +49,10 @@ export class RegisterComponent {
         error: (err) => {
           const detail = err.error?.detail ?? err.error?.error;
           this.errorMessage.set(detail || 'Ocurrió un error inesperado.');
+          const traceId = err.status === 500
+            ? err.error?.traceId ?? err.headers?.get?.('X-Trace-Id')
+            : null;
+          this.errorTraceId.set(typeof traceId === 'string' ? traceId : '');
         }
       });
     } else {

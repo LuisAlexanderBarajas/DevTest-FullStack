@@ -74,6 +74,9 @@
       <div class="console-panel">
         <div class="console-header">Consola de Salida</div>
         <pre class="console-body">{{ consoleOutput() }}</pre>
+        @if (traceReference()) {
+          <small class="trace-reference">Referencia: {{ traceReference() }}</small>
+        }
       </div>
     </main>
   </div>

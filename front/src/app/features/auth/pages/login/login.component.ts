@@ -16,6 +16,7 @@ export class LoginComponent {
   private router = inject(Router);
 
   errorMessage = signal<string>('');
+  errorTraceId = signal<string>('');
 
   loginForm: FormGroup = this.fb.group({
     username: ['', Validators.required],
@@ -26,6 +27,7 @@ export class LoginComponent {
 
   onSubmit() {
     this.errorMessage.set('');
+    this.errorTraceId.set('');
 
     if (this.loginForm.valid) {
       this.authService.login(this.loginForm.value).subscribe({
@@ -41,6 +43,10 @@ export class LoginComponent {
         error: (err) => {
           const detail = err.error?.detail ?? err.error?.error;
           this.errorMessage.set(detail || 'Usuario o contraseña incorrectos.');
+          const traceId = err.status === 500
+            ? err.error?.traceId ?? err.headers?.get?.('X-Trace-Id')
+            : null;
+          this.errorTraceId.set(typeof traceId === 'string' ? traceId : '');
         }
       });
     } else {

@@ -28,6 +28,7 @@ public class SecurityConfig {
                     configuration.setAllowedOriginPatterns(List.of("*"));
                     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                     configuration.setAllowedHeaders(List.of("*"));
+                    configuration.setExposedHeaders(List.of("X-Trace-Id"));
                     return configuration;
                 }))
                 .authorizeHttpRequests(auth -> auth

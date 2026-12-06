@@ -12,8 +12,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CodeRunnerController.class)
@@ -60,4 +63,17 @@ class SecurityConfigTest {
                 .andExpect(result -> assertTrue(result.getResponse().getStatus() == 401
                         || result.getResponse().getStatus() == 403));
     }
+
+        @Test
+        void deberiaPermitirTraceIdEnCorsYExponerloEnRespuestas() throws Exception {
+        mockMvc.perform(options("/api/v1/auth/login")
+                .header("Origin", "http://localhost:4200")
+                .header("Access-Control-Request-Method", "POST")
+                .header("Access-Control-Request-Headers", "x-trace-id"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Headers", containsString("x-trace-id")));
+
+        mockMvc.perform(get("/actuator/health").header("Origin", "http://localhost:4200"))
+            .andExpect(header().string("Access-Control-Expose-Headers", containsString("X-Trace-Id")));
+        }
 }

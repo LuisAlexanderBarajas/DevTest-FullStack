@@ -19,6 +19,7 @@ describe('authInterceptor', () => {
     jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
     jest.spyOn(Storage.prototype, 'clear').mockImplementation(() => {});
     jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -40,8 +41,23 @@ describe('authInterceptor', () => {
     });
   });
 
-  it('no debería modificar la petición si no hay token', (done) => {
-    const req = new HttpRequest('GET', '/api/data');
+  it('debería agregar un X-Trace-Id a cada petición de nuestra API aunque no haya token', (done) => {
+    const req = new HttpRequest('GET', 'http://localhost:8080/api/v1/data');
+    const next: HttpHandlerFn = jest.fn().mockReturnValue(of({} as HttpEvent<unknown>));
+
+    TestBed.runInInjectionContext(() => {
+      authInterceptor(req, next).subscribe(() => {
+        const clonedReq = (next as jest.Mock).mock.calls[0][0] as HttpRequest<unknown>;
+        expect(clonedReq.headers.get('X-Trace-Id')).toMatch(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+        );
+        done();
+      });
+    });
+  });
+
+  it('no debería agregar X-Trace-Id a peticiones que no son de nuestra API', (done) => {
+    const req = new HttpRequest('GET', 'https://third-party.example.test/data');
     const next: HttpHandlerFn = jest.fn().mockReturnValue(of({} as HttpEvent<unknown>));
 
     TestBed.runInInjectionContext(() => {
@@ -106,14 +122,17 @@ describe('authInterceptor', () => {
   });
 
   it('no debería afectar localStorage ni redirigir en otros errores (ej. 500)', (done) => {
-    const req = new HttpRequest('GET', '/api/data');
-    const errorResponse = new HttpErrorResponse({ status: 500 });
+    const req = new HttpRequest('GET', 'http://localhost:8080/api/v1/data');
+    const errorResponse = new HttpErrorResponse({ status: 500, error: { traceId: 'trace-body-123' } });
     const next: HttpHandlerFn = jest.fn().mockReturnValue(throwError(() => errorResponse));
 
     TestBed.runInInjectionContext(() => {
       authInterceptor(req, next).subscribe({
         error: (err) => {
           expect(console.warn).not.toHaveBeenCalled();
+          expect(console.error).toHaveBeenCalledWith(
+            'HTTP 500 http://localhost:8080/api/v1/data traceId=trace-body-123'
+          );
           expect(localStorage.clear).not.toHaveBeenCalled();
           expect(routerSpy.navigate).not.toHaveBeenCalled();
           expect(err).toBe(errorResponse);
