@@ -2,6 +2,7 @@ package com.katamid.backend.assessment.controller;
 
 import com.katamid.backend.assessment.model.Assessment;
 import com.katamid.backend.assessment.service.AssessmentService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,12 +31,12 @@ public class AssessmentController {
     }
 
     @PostMapping
-    public ResponseEntity<Assessment> create(@RequestBody Assessment assessment) {
+    public ResponseEntity<Assessment> create(@Valid @RequestBody Assessment assessment) {
         return ResponseEntity.ok(assessmentService.createAssessment(assessment));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Assessment> update(@PathVariable Long id, @RequestBody Assessment assessmentDetails) {
+    public ResponseEntity<Assessment> update(@PathVariable Long id, @Valid @RequestBody Assessment assessmentDetails) {
         return ResponseEntity.ok(assessmentService.updateAssessment(id, assessmentDetails));
     }
 

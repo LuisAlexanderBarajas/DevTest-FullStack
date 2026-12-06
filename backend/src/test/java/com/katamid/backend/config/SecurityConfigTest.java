@@ -1,7 +1,9 @@
 package com.katamid.backend.config;
 
 import com.katamid.backend.assessment.controller.CodeRunnerController;
+import com.katamid.backend.evaluation.controller.EvaluationController;
 import com.katamid.backend.assessment.service.CodeRunnerService;
+import com.katamid.backend.evaluation.service.EvaluationService;
 import com.katamid.backend.auth.util.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +18,11 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(CodeRunnerController.class)
+@WebMvcTest({CodeRunnerController.class, EvaluationController.class})
 @Import(SecurityConfig.class)
 class SecurityConfigTest {
 
@@ -28,6 +31,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private CodeRunnerService codeRunnerService;
+
+    @MockitoBean
+    private EvaluationService evaluationService;
 
     @MockitoBean
     private JwtUtil jwtUtil;
@@ -63,6 +69,24 @@ class SecurityConfigTest {
                 .andExpect(result -> assertTrue(result.getResponse().getStatus() == 401
                         || result.getResponse().getStatus() == 403));
     }
+
+        @Test
+        @WithMockUser(roles = "CANDIDATE")
+        void deberiaProtegerPodiumGeneralYPorEvaluacionParaAdmin() throws Exception {
+        mockMvc.perform(get("/api/v1/evaluations/podium"))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/evaluations/podium/1"))
+            .andExpect(status().isForbidden());
+        }
+
+        @Test
+        @WithMockUser(roles = "ADMIN")
+        void deberiaPermitirPodiumGeneralYPorEvaluacionAlAdmin() throws Exception {
+        mockMvc.perform(get("/api/v1/evaluations/podium"))
+            .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/evaluations/podium/1"))
+            .andExpect(status().isOk());
+        }
 
         @Test
         void deberiaPermitirTraceIdEnCorsYExponerloEnRespuestas() throws Exception {

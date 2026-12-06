@@ -2,6 +2,7 @@ package com.katamid.backend.assessment.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,12 +21,15 @@ public class TestCase {
     @JsonIgnore
     private Question question;
 
+    @NotNull
     @Column(columnDefinition = "TEXT", nullable = false)
     private String inputData;
 
+    @NotNull
     @Column(columnDefinition = "TEXT", nullable = false)
     private String expectedOutput;
 
+    @NotNull
     @Column(nullable = false)
     private Boolean isHidden = false;
 }
